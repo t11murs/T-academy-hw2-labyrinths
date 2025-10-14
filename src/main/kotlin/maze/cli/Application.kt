@@ -1,3 +1,5 @@
+package maze.cli
+
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory
 import java.io.File
@@ -9,7 +11,7 @@ import picocli.CommandLine.Option
 import picocli.CommandLine.Parameters
 
 @Command(
-    name = "Application Example",
+    name = "maze.cli.Application Example",
     version = ["Example 1.0"],
     mixinStandardHelpOptions = true,
 )
