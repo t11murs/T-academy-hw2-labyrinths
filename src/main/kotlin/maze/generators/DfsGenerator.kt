@@ -23,21 +23,21 @@ class DfsGenerator(
 
         fun inBounds(x: Int, y: Int) = x in 0 until width && y in 0 until height
 
-        var sx = rng.nextInt(width)
-        var sy = rng.nextInt(height)
+        val sx = rng.nextInt(width)
+        val sy = rng.nextInt(height)
         visited[sy][sx] = true
         setCell(cells, sx, sy, CellType.PATH)
 
         val stack = ArrayDeque<Point>()
         stack.add(Point(sx, sy))
-        var dirsBase = arrayOf(0 to -1, 1 to 0, 0 to 1, -1 to 0)
+        val dirsBase = arrayOf(0 to -1, 1 to 0, 0 to 1, -1 to 0)
 
         while(stack.isNotEmpty()){
             val cur = stack.last()
             val dirs = dirsBase.copyOf().also{it.shuffle(rng)}
 
             var moved = false
-            for((dx, dy) in dirsBase){
+            for((dx, dy) in dirs){
                 val nx = cur.x + dx
                 val ny = cur.y + dy
                 if(!inBounds(nx, ny))continue

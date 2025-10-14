@@ -40,6 +40,7 @@ fun setCell(cells: Array<Array<CellType?>?>, x : Int, y: Int, type: CellType) {
 
 data class Node(val x: Int, val y: Int)
 
+
 fun validateInputs(){
     TODO()
 }
