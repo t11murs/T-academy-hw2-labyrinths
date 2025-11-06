@@ -12,5 +12,5 @@ interface Generator {
      * @return лабиринт
      * @throws IllegalArgumentException если невозможно сгенерировать лабиринт.
      */
-    fun generate(width: Int, height: Int): Maze?
+    fun generate(width: Int, height: Int): Maze
 }
