@@ -13,11 +13,10 @@ import java.util.PriorityQueue
  */
 class DijkstraSolver : Solver {
 
-    override fun solve(maze: Maze?, start: Point?, end: Point?): Path? {
+    override fun solve(maze: Maze, start: Point?, end: Point?): Path {
         // Валидация входных данных
         val err = validateInputs(maze, start, end)
         if (err != null) return emptyPath()
-        maze ?: return emptyPath()
         start ?: return emptyPath()
         end ?: return emptyPath()
 

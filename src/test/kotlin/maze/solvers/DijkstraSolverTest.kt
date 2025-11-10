@@ -67,7 +67,7 @@ class DijkstraSolverTest {
         val e = Point(1, 1)
 
         val path = solver.solve(m, s, e)
-        assertNotNull(path, "Путь равен null"); if (path == null) return
+        assertNotNull(path, "Путь равен null")
         val pts = path.points
         assertNotNull(pts, "Path.points равен null"); if (pts == null) return
         assertEquals(1, pts.size, "Ожидался маршрут из одной точки")
@@ -88,7 +88,7 @@ class DijkstraSolverTest {
         val expLen = gridDistance(s, e) + 1
 
         val path = solver.solve(m, s, e)
-        assertNotNull(path, "Путь равен null"); if (path == null) return
+        assertNotNull(path, "Путь равен null")
         assertValidPath(m, path, s, e)
         val pts = path.points
         assertNotNull(pts, "Path.points равен null"); if (pts == null) return
@@ -109,7 +109,7 @@ class DijkstraSolverTest {
         val e = Point(7, 4)
 
         val path = solver.solve(m, s, e)
-        assertNotNull(path, "Путь равен null"); if (path == null) return
+        assertNotNull(path, "Путь равен null")
         assertValidPath(m, path, s, e)
         val pts = path.points
         assertNotNull(pts, "Path.points равен null"); if (pts == null) return
@@ -132,11 +132,11 @@ class DijkstraSolverTest {
         val e = Point(7, 3)
 
         val path = solver.solve(m, s, e)
-        assertNotNull(path, "Путь равен null"); if (path == null) return
+        assertNotNull(path, "Путь равен null")
         assertValidPath(m, path, s, e)
         val pts = path.points
-        assertNotNull(pts, "Path.points равен null"); if (pts == null) return
-
+        assertNotNull(pts, "Path.points равен null")
+        requireNotNull(pts)
         val steps = pts.size - 1
         val md = kotlin.math.abs(s.x - e.x) + kotlin.math.abs(s.y - e.y)
         // Должен быть один из кратчайших путей (ровно манхэттенская длина)
@@ -154,7 +154,7 @@ class DijkstraSolverTest {
         val e = Point(3, 1)
 
         val path = solver.solve(m, s, e)
-        val pts = path?.points ?: emptyArray()
+        val pts = path.points ?: emptyArray()
         assertEquals(0, pts.size, "Путь должен отсутствовать")
     }
 
@@ -169,7 +169,7 @@ class DijkstraSolverTest {
         val e = Point(1, 1) // путь
 
         val path = solver.solve(m, s, e)
-        val pts = path?.points ?: emptyArray()
+        val pts = path.points ?: emptyArray()
         assertEquals(0, pts.size, "При старте на стене путь должен быть пустым")
     }
 
@@ -184,7 +184,7 @@ class DijkstraSolverTest {
         val e = Point(0, 0) // стена
 
         val path = solver.solve(m, s, e)
-        val pts = path?.points ?: emptyArray()
+        val pts = path.points ?: emptyArray()
         assertEquals(0, pts.size, "При финише на стене путь должен быть пустым")
     }
 
@@ -199,7 +199,7 @@ class DijkstraSolverTest {
         val e = Point(10, 1) // вне
 
         val path = solver.solve(m, s, e)
-        val pts = path?.points ?: emptyArray()
+        val pts = path.points ?: emptyArray()
         assertEquals(0, pts.size, "При координатах вне границ путь должен быть пустым")
     }
 
@@ -211,7 +211,7 @@ class DijkstraSolverTest {
         val e = Point(0, 0)
 
         val path = solver.solve(m, s, e)
-        assertNotNull(path, "Путь равен null"); if (path == null) return
+        assertNotNull(path, "Путь равен null")
         val pts = path.points
         assertNotNull(pts, "Path.points равен null"); if (pts == null) return
         assertEquals(1, pts.size, "Для 1x1 должен быть путь из одной точки")
@@ -235,7 +235,7 @@ class DijkstraSolverTest {
         val e = Point(15, 3)
 
         val path = solver.solve(m, s, e)
-        assertNotNull(path, "Путь равен null"); if (path == null) return
+        assertNotNull(path, "Путь равен null")
         assertValidPath(m, path, s, e)
         val pts = path.points
         assertNotNull(pts, "Path.points равен null"); if (pts == null) return

@@ -14,5 +14,5 @@ interface Solver {
      * @param end конечная точка.
      * @return путь в лабиринте.
      */
-    fun solve(maze: Maze?, start: Point?, end: Point?): Path?
+    fun solve(maze: Maze, start: Point?, end: Point?): Path
 }

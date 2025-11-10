@@ -14,6 +14,10 @@ import picocli.CommandLine.Parameters
     name = "maze.cli.Application Example",
     version = ["Example 1.0"],
     mixinStandardHelpOptions = true,
+    subcommands = [
+        GenerateCommand::class,
+        SolveCommand::class
+    ]
 )
 class Application : Runnable {
 
@@ -44,8 +48,7 @@ class Application : Runnable {
     override fun run() {
         val config = loadConfig()
         LOGGER.info("Config content: $config")
-
-        // ... your logic here
+        CommandLine(this).usage(System.out)
     }
 
     private fun loadConfig(): AppConfig {
