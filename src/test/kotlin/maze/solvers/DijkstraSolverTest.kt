@@ -1,13 +1,15 @@
 package maze.solvers
 
+import kotlin.math.abs
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 import maze.Solver
 import maze.dto.CellType
 import maze.dto.Maze
 import maze.dto.Path
 import maze.dto.Point
-import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
-import kotlin.math.abs
 
 class DijkstraSolverTest {
 
@@ -31,23 +33,23 @@ class DijkstraSolverTest {
 
     private fun assertValidPath(maze: Maze, path: Path, start: Point, end: Point) {
         val pts = path.points
-        assertNotNull(pts, "Path.points равен null"); if (pts == null) return
+        assertNotNull(pts, "Path.points равен null")
         val n = pts.size
         assertTrue(n > 0, "Путь пустой")
         val first = pts.getOrNull(0)
         val last = pts.getOrNull(n - 1)
-        assertNotNull(first, "Первая точка пути равна null"); if (first == null) return
-        assertNotNull(last, "Последняя точка пути равна null"); if (last == null) return
+        assertNotNull(first, "Первая точка пути равна null")
+        assertNotNull(last, "Последняя точка пути равна null")
         assertEquals(start, first, "Первая точка должна совпадать со стартом")
         assertEquals(end, last, "Последняя точка должна совпадать с финишем")
 
         for (i in 0 until n) {
             val p = pts[i]
-            assertNotNull(p, "Обнаружена null-точка в пути на позиции $i"); if (p == null) return
+            assertNotNull(p, "Обнаружена null-точка в пути на позиции $i")
             assertTrue(maze.isPath(p.x, p.y), "Путь проходит через стену в точке $p")
             if (i > 0) {
                 val q = pts[i - 1]
-                assertNotNull(q, "Обнаружена null-точка в пути на позиции ${i - 1}"); if (q == null) return
+                assertNotNull(q, "Обнаружена null-точка в пути на позиции ${i - 1}")
                 val dx = abs(p.x - q.x)
                 val dy = abs(p.y - q.y)
                 assertEquals(1, dx + dy, "Шаг должен быть ортогональным: из $q в $p")
@@ -55,34 +57,37 @@ class DijkstraSolverTest {
         }
     }
 
-
     @Test
     fun `GIVEN start equals end WHEN solve THEN returns single-point path`() {
-        val m = mazeFromAscii(listOf(
-            "#####",
-            "#   #",
-            "#####"
-        ))
+        val m = mazeFromAscii(
+            listOf(
+                "#####",
+                "#   #",
+                "#####",
+            ),
+        )
         val s = Point(1, 1)
         val e = Point(1, 1)
 
         val path = solver.solve(m, s, e)
         assertNotNull(path, "Путь равен null")
         val pts = path.points
-        assertNotNull(pts, "Path.points равен null"); if (pts == null) return
+        assertNotNull(pts, "Path.points равен null")
         assertEquals(1, pts.size, "Ожидался маршрут из одной точки")
         val only = pts[0]
-        assertNotNull(only, "Единственная точка пути равна null"); if (only == null) return
+        assertNotNull(only, "Единственная точка пути равна null")
         assertEquals(s, only, "Единственная точка должна совпадать со стартом/финишем")
     }
 
     @Test
     fun `GIVEN simple corridor WHEN solve THEN returns optimal shortest path`() {
-        val m = mazeFromAscii(listOf(
-            "#######",
-            "#     #",
-            "#######"
-        ))
+        val m = mazeFromAscii(
+            listOf(
+                "#######",
+                "#     #",
+                "#######",
+            ),
+        )
         val s = Point(1, 1)
         val e = Point(5, 1)
         val expLen = gridDistance(s, e) + 1
@@ -91,20 +96,22 @@ class DijkstraSolverTest {
         assertNotNull(path, "Путь равен null")
         assertValidPath(m, path, s, e)
         val pts = path.points
-        assertNotNull(pts, "Path.points равен null"); if (pts == null) return
+        assertNotNull(pts, "Path.points равен null")
         assertEquals(expLen, pts.size, "Длина пути должна быть кратчайшей")
     }
 
     @Test
     fun `GIVEN maze with dead-ends WHEN solve THEN returns reasonable optimal path`() {
-        val m = mazeFromAscii(listOf(
-            "#########",
-            "#   #   #",
-            "### # ###",
-            "#     # #",
-            "#####   #",
-            "#########"
-        ))
+        val m = mazeFromAscii(
+            listOf(
+                "#########",
+                "#   #   #",
+                "### # ###",
+                "#     # #",
+                "#####   #",
+                "#########",
+            ),
+        )
         val s = Point(1, 1)
         val e = Point(7, 4)
 
@@ -112,7 +119,7 @@ class DijkstraSolverTest {
         assertNotNull(path, "Путь равен null")
         assertValidPath(m, path, s, e)
         val pts = path.points
-        assertNotNull(pts, "Path.points равен null"); if (pts == null) return
+        assertNotNull(pts, "Path.points равен null")
         val steps = pts.size - 1
         val md = gridDistance(s, e)
         assertTrue(steps >= md, "Число шагов не может быть меньше манхэттенского расстояния")
@@ -121,13 +128,15 @@ class DijkstraSolverTest {
 
     @Test
     fun `GIVEN multiple shortest routes WHEN solve THEN returns some shortest path`() {
-        val m = mazeFromAscii(listOf(
-            "#########",
-            "#       #",
-            "### # ###",
-            "#       #",
-            "#########"
-        ))
+        val m = mazeFromAscii(
+            listOf(
+                "#########",
+                "#       #",
+                "### # ###",
+                "#       #",
+                "#########",
+            ),
+        )
         val s = Point(1, 1)
         val e = Point(7, 3)
 
@@ -145,11 +154,13 @@ class DijkstraSolverTest {
 
     @Test
     fun `GIVEN blocked maze WHEN solve THEN returns empty path`() {
-        val m = mazeFromAscii(listOf(
-            "#####",
-            "# # #",
-            "#####"
-        ))
+        val m = mazeFromAscii(
+            listOf(
+                "#####",
+                "# # #",
+                "#####",
+            ),
+        )
         val s = Point(1, 1)
         val e = Point(3, 1)
 
@@ -160,11 +171,13 @@ class DijkstraSolverTest {
 
     @Test
     fun `GIVEN start on wall WHEN solve THEN returns empty path`() {
-        val m = mazeFromAscii(listOf(
-            "#####",
-            "#   #",
-            "#####"
-        ))
+        val m = mazeFromAscii(
+            listOf(
+                "#####",
+                "#   #",
+                "#####",
+            ),
+        )
         val s = Point(0, 0) // стена
         val e = Point(1, 1) // путь
 
@@ -175,11 +188,13 @@ class DijkstraSolverTest {
 
     @Test
     fun `GIVEN end on wall WHEN solve THEN returns empty path`() {
-        val m = mazeFromAscii(listOf(
-            "#####",
-            "#   #",
-            "#####"
-        ))
+        val m = mazeFromAscii(
+            listOf(
+                "#####",
+                "#   #",
+                "#####",
+            ),
+        )
         val s = Point(1, 1)
         val e = Point(0, 0) // стена
 
@@ -190,11 +205,13 @@ class DijkstraSolverTest {
 
     @Test
     fun `GIVEN out of bounds WHEN solve THEN returns empty path`() {
-        val m = mazeFromAscii(listOf(
-            "#####",
-            "#   #",
-            "#####"
-        ))
+        val m = mazeFromAscii(
+            listOf(
+                "#####",
+                "#   #",
+                "#####",
+            ),
+        )
         val s = Point(-1, 1) // вне
         val e = Point(10, 1) // вне
 
@@ -213,24 +230,26 @@ class DijkstraSolverTest {
         val path = solver.solve(m, s, e)
         assertNotNull(path, "Путь равен null")
         val pts = path.points
-        assertNotNull(pts, "Path.points равен null"); if (pts == null) return
+        assertNotNull(pts, "Path.points равен null")
         assertEquals(1, pts.size, "Для 1x1 должен быть путь из одной точки")
         val only = pts[0]
-        assertNotNull(only, "Единственная точка пути равна null"); if (only == null) return
+        assertNotNull(only, "Единственная точка пути равна null")
         assertEquals(Point(0, 0), only, "Точка должна быть (0,0)")
     }
 
     @Test
     fun `GIVEN long corridor with detours WHEN solve THEN returns shortest length`() {
-        val m = mazeFromAscii(listOf(
-            "#################",
-            "#   #   #   #   #",
-            "#   #   #   #   #",
-            "#               #",
-            "#   #   #   #   #",
-            "#   #   #   #   #",
-            "#################"
-        ))
+        val m = mazeFromAscii(
+            listOf(
+                "#################",
+                "#   #   #   #   #",
+                "#   #   #   #   #",
+                "#               #",
+                "#   #   #   #   #",
+                "#   #   #   #   #",
+                "#################",
+            ),
+        )
         val s = Point(1, 3)
         val e = Point(15, 3)
 
@@ -238,7 +257,7 @@ class DijkstraSolverTest {
         assertNotNull(path, "Путь равен null")
         assertValidPath(m, path, s, e)
         val pts = path.points
-        assertNotNull(pts, "Path.points равен null"); if (pts == null) return
+        assertNotNull(pts, "Path.points равен null")
         val steps = pts.size - 1
         assertEquals(gridDistance(s, e), steps, "Должен быть ровно кратчайший путь по коридору")
     }

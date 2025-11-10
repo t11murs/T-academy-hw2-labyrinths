@@ -1,19 +1,19 @@
 package maze.cli
 
+import java.util.concurrent.Callable
 import maze.Solver
 import maze.dto.Maze
 import maze.dto.Path
 import maze.dto.Point
 import maze.io.MazeParser
 import maze.io.SolutionWriter
+import maze.solvers.AStarSolver
+import maze.solvers.DijkstraSolver
 import maze.solvers.height
 import maze.solvers.isPath
 import maze.solvers.width
-import maze.solvers.AStarSolver
-import maze.solvers.DijkstraSolver
 import picocli.CommandLine.Command
 import picocli.CommandLine.Option
-import java.util.concurrent.Callable
 
 @Command(
     name = "solve",
@@ -22,8 +22,8 @@ import java.util.concurrent.Callable
         "Solve a maze from file and print the solution or save it to a file.",
         "Examples:",
         "  app solve --algorithm=astar    --file=maze1.txt --start=0,0 --end=9,9 --output=solution_maze1.txt",
-        "  app solve --algorithm=dijkstra --file=maze2.txt --start=0,0 --end=9,9 --output=solution_maze2.txt"
-    ]
+        "  app solve --algorithm=dijkstra --file=maze2.txt --start=0,0 --end=9,9 --output=solution_maze2.txt",
+    ],
 )
 class SolveCommand : Callable<Int> {
 
@@ -64,7 +64,6 @@ class SolveCommand : Callable<Int> {
                     return 2
                 }
 
-            // Basic validation used by Black Box tests
             if (!inBounds(maze, start) || !maze.isPath(start.x, start.y)) {
                 System.err.println("Start point is invalid: out of bounds or not a passable cell.")
                 return 2
@@ -76,14 +75,13 @@ class SolveCommand : Callable<Int> {
 
             val solver: Solver = when (alg) {
                 "astar", "a*", "a-star" -> AStarSolver()
-                "dijkstra"              -> DijkstraSolver()
+                "dijkstra" -> DijkstraSolver()
                 else -> {
                     System.err.println("Unknown solving algorithm: $algorithm")
                     return 2
                 }
             }
 
-            // Maze and Path are non-null. No path = empty Path(points = []).
             val result: Path = solver.solve(maze, start, end)
 
             val out = outputPath

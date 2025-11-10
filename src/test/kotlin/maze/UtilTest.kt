@@ -1,5 +1,10 @@
 package maze
 
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import maze.dto.CellType
 import maze.dto.Maze
 import maze.dto.Path
@@ -14,7 +19,6 @@ import maze.solvers.reconstructPath
 import maze.solvers.setCell
 import maze.solvers.validateInputs
 import maze.solvers.width
-import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 
@@ -74,8 +78,8 @@ class UtilTest {
             listOf(
                 "####",
                 "#  #",
-                "####"
-            )
+                "####",
+            ),
         )
         assertEquals(4, m.width())
         assertEquals(3, m.height())
@@ -87,8 +91,8 @@ class UtilTest {
             listOf(
                 "#####",
                 "#   #",
-                "#####"
-            )
+                "#####",
+            ),
         )
         assertTrue(m.isPath(1, 1))
         assertTrue(m.isPath(2, 1))
@@ -101,12 +105,12 @@ class UtilTest {
             listOf(
                 "#####",
                 "#   #",
-                "#####"
-            )
+                "#####",
+            ),
         )
-        assertFalse(m.isPath(0, 0))   // стена
-        assertFalse(m.isPath(5, 1))   // вне X
-        assertFalse(m.isPath(2, -1))  // вне Y
+        assertFalse(m.isPath(0, 0)) // стена
+        assertFalse(m.isPath(5, 1)) // вне X
+        assertFalse(m.isPath(2, -1)) // вне Y
     }
 
     @Test
@@ -148,8 +152,8 @@ class UtilTest {
             listOf(
                 "#####",
                 "# # #",
-                "#####"
-            )
+                "#####",
+            ),
         )
         assertTrue(validateInputs(m, Point(2, 1), Point(1, 1))?.contains("непроходима") == true)
 
@@ -162,8 +166,8 @@ class UtilTest {
             listOf(
                 "#####",
                 "#   #",
-                "#####"
-            )
+                "#####",
+            ),
         )
         assertNull(validateInputs(m, Point(1, 1), Point(3, 1)))
     }
@@ -175,8 +179,8 @@ class UtilTest {
                 "#####",
                 "# # #",
                 "#   #",
-                "#####"
-            )
+                "#####",
+            ),
         )
         val ns = neighbors(m, 2, 2).toSet()
         assertTrue(ns.contains(Node(3, 2)))
@@ -190,11 +194,11 @@ class UtilTest {
             listOf(
                 "###",
                 "# #",
-                "###"
-            )
+                "###",
+            ),
         )
-        assertTrue(neighbors(m, 0, 0).isEmpty())   // стена
-        assertTrue(neighbors(m, -1, 0).isEmpty())  // вне границ
+        assertTrue(neighbors(m, 0, 0).isEmpty()) // стена
+        assertTrue(neighbors(m, -1, 0).isEmpty()) // вне границ
     }
 
     @Test
@@ -203,15 +207,15 @@ class UtilTest {
         val goal = Node(2, 0)
         val parents = hashMapOf(
             Node(1, 0) to Node(0, 0),
-            Node(2, 0) to Node(1, 0)
+            Node(2, 0) to Node(1, 0),
         )
         val path: Path = reconstructPath(parents, start, goal)
         val pts = path.points
         assertNotNull(pts)
-        assertEquals(3, pts?.size)
-        assertEquals(Point(0, 0), pts?.get(0))
-        assertEquals(Point(1, 0), pts?.get(1))
-        assertEquals(Point(2, 0), pts?.get(2))
+        assertEquals(3, pts.size)
+        assertEquals(Point(0, 0), pts.get(0))
+        assertEquals(Point(1, 0), pts.get(1))
+        assertEquals(Point(2, 0), pts.get(2))
     }
 
     @Test
@@ -219,7 +223,7 @@ class UtilTest {
         val start = Node(0, 0)
         val goal = Node(2, 0)
         val parents = hashMapOf(
-            Node(2, 0) to Node(1, 0) // отсутствует (1,0)->(0,0)
+            Node(2, 0) to Node(1, 0), // отсутствует (1,0)->(0,0)
         )
         val p = reconstructPath(parents, start, goal)
         assertEquals(0, p.points?.size ?: 0)
@@ -238,7 +242,7 @@ class UtilTest {
     fun `GIVEN util WHEN emptyPath THEN path has zero length`() {
         val p = emptyPath()
         assertNotNull(p.points)
-        assertEquals(0, p.points?.size)
+        assertEquals(0, p.points.size)
     }
 
     @Test

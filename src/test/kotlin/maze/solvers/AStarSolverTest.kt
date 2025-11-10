@@ -1,15 +1,17 @@
 package maze.solvers
 
+import kotlin.math.abs
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 import maze.Solver
 import maze.dto.CellType
 import maze.dto.Maze
 import maze.dto.Path
 import maze.dto.Point
-import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
-import kotlin.math.abs
 
-class AStarSolverBddTest {
+class AStarSolverTest {
 
     private val solver: Solver = AStarSolver()
 
@@ -32,27 +34,22 @@ class AStarSolverBddTest {
     private fun assertValidPath(maze: Maze, path: Path, start: Point, end: Point) {
         val pts = path.points
         assertNotNull(pts, "Path.points равен null")
-        if (pts == null) return
         val n = pts.size
         assertTrue(n > 0, "Путь пустой")
         val first = pts.getOrNull(0)
         val last = pts.getOrNull(n - 1)
         assertNotNull(first, "Первая точка пути равна null")
-        if (first == null) return
         assertNotNull(last, "Последняя точка пути равна null")
-        if (last == null) return
         assertEquals(start, first, "Первая точка должна совпадать со стартом")
         assertEquals(end, last, "Последняя точка должна совпадать с финишем")
 
         for (i in 0 until n) {
             val p = pts[i]
             assertNotNull(p, "Обнаружена null-точка в пути на позиции $i")
-            if (p == null) return
             assertTrue(maze.isPath(p.x, p.y), "Путь проходит через стену в точке $p")
             if (i > 0) {
                 val q = pts[i - 1]
                 assertNotNull(q, "Обнаружена null-точка в пути на позиции ${i - 1}")
-                if (q == null) return
                 val dx = abs(p.x - q.x)
                 val dy = abs(p.y - q.y)
                 assertEquals(1, dx + dy, "Шаг должен быть ортогональным: из $q в $p")
@@ -60,14 +57,15 @@ class AStarSolverBddTest {
         }
     }
 
-
     @Test
     fun `GIVEN start equals end WHEN solve THEN returns single-point path`() {
-        val m = mazeFromAscii(listOf(
-            "#####",
-            "#   #",
-            "#####"
-        ))
+        val m = mazeFromAscii(
+            listOf(
+                "#####",
+                "#   #",
+                "#####",
+            ),
+        )
         val s = Point(1, 1)
         val e = Point(1, 1)
 
@@ -75,21 +73,21 @@ class AStarSolverBddTest {
         assertNotNull(path, "Путь равен null")
         val pts = path.points
         assertNotNull(pts, "Path.points равен null")
-        if (pts == null) return
         assertEquals(1, pts.size, "Ожидался маршрут из одной точки")
         val only = pts[0]
         assertNotNull(only, "Единственная точка пути равна null")
-        if (only == null) return
         assertEquals(s, only, "Единственная точка должна совпадать со стартом/финишем")
     }
 
     @Test
     fun `GIVEN simple corridor WHEN solve THEN returns optimal shortest path`() {
-        val m = mazeFromAscii(listOf(
-            "#######",
-            "#     #",
-            "#######"
-        ))
+        val m = mazeFromAscii(
+            listOf(
+                "#######",
+                "#     #",
+                "#######",
+            ),
+        )
         val s = Point(1, 1)
         val e = Point(5, 1)
         val expLen = gridDistance(s, e) + 1
@@ -99,20 +97,21 @@ class AStarSolverBddTest {
         assertValidPath(m, path, s, e)
         val pts = path.points
         assertNotNull(pts, "Path.points равен null")
-        if (pts == null) return
         assertEquals(expLen, pts.size, "Длина пути должна быть кратчайшей")
     }
 
     @Test
     fun `GIVEN maze with dead-ends WHEN solve THEN returns reasonable optimal path`() {
-        val m = mazeFromAscii(listOf(
-            "#########",
-            "#   #   #",
-            "### # ###",
-            "#     # #",
-            "#####   #",
-            "#########"
-        ))
+        val m = mazeFromAscii(
+            listOf(
+                "#########",
+                "#   #   #",
+                "### # ###",
+                "#     # #",
+                "#####   #",
+                "#########",
+            ),
+        )
         val s = Point(1, 1)
         val e = Point(7, 4)
 
@@ -121,7 +120,6 @@ class AStarSolverBddTest {
         assertValidPath(m, path, s, e)
         val pts = path.points
         assertNotNull(pts, "Path.points равен null")
-        if (pts == null) return
         val steps = pts.size - 1
         val md = gridDistance(s, e)
         assertTrue(steps >= md, "Число шагов не может быть меньше манхэттенского расстояния")
@@ -130,13 +128,15 @@ class AStarSolverBddTest {
 
     @Test
     fun `GIVEN multiple shortest routes WHEN solve THEN returns some shortest path`() {
-        val m = mazeFromAscii(listOf(
-            "#########",
-            "#       #",
-            "### # ###",
-            "#       #",
-            "#########"
-        ))
+        val m = mazeFromAscii(
+            listOf(
+                "#########",
+                "#       #",
+                "### # ###",
+                "#       #",
+                "#########",
+            ),
+        )
         val s = Point(1, 1)
         val e = Point(7, 3)
 
@@ -145,7 +145,6 @@ class AStarSolverBddTest {
         assertValidPath(m, path, s, e)
         val pts = path.points
         assertNotNull(pts, "Path.points равен null")
-        if (pts == null) return
 
         val steps = pts.size - 1
         val md = kotlin.math.abs(s.x - e.x) + kotlin.math.abs(s.y - e.y)
@@ -154,11 +153,13 @@ class AStarSolverBddTest {
 
     @Test
     fun `GIVEN blocked maze WHEN solve THEN returns empty path`() {
-        val m = mazeFromAscii(listOf(
-            "#####",
-            "# # #",
-            "#####"
-        ))
+        val m = mazeFromAscii(
+            listOf(
+                "#####",
+                "# # #",
+                "#####",
+            ),
+        )
         val s = Point(1, 1)
         val e = Point(3, 1)
 
@@ -169,11 +170,13 @@ class AStarSolverBddTest {
 
     @Test
     fun `GIVEN start on wall WHEN solve THEN returns empty path`() {
-        val m = mazeFromAscii(listOf(
-            "#####",
-            "#   #",
-            "#####"
-        ))
+        val m = mazeFromAscii(
+            listOf(
+                "#####",
+                "#   #",
+                "#####",
+            ),
+        )
         val s = Point(0, 0) // стена
         val e = Point(1, 1) // путь
 
@@ -184,11 +187,13 @@ class AStarSolverBddTest {
 
     @Test
     fun `GIVEN end on wall WHEN solve THEN returns empty path`() {
-        val m = mazeFromAscii(listOf(
-            "#####",
-            "#   #",
-            "#####"
-        ))
+        val m = mazeFromAscii(
+            listOf(
+                "#####",
+                "#   #",
+                "#####",
+            ),
+        )
         val s = Point(1, 1)
         val e = Point(0, 0) // стена
 
@@ -199,11 +204,13 @@ class AStarSolverBddTest {
 
     @Test
     fun `GIVEN out of bounds WHEN solve THEN returns empty path`() {
-        val m = mazeFromAscii(listOf(
-            "#####",
-            "#   #",
-            "#####"
-        ))
+        val m = mazeFromAscii(
+            listOf(
+                "#####",
+                "#   #",
+                "#####",
+            ),
+        )
         val s = Point(-1, 1) // вне
         val e = Point(10, 1) // вне
 
@@ -223,25 +230,25 @@ class AStarSolverBddTest {
         assertNotNull(path, "Путь равен null")
         val pts = path.points
         assertNotNull(pts, "Path.points равен null")
-        if (pts == null) return
         assertEquals(1, pts.size, "Для 1x1 должен быть путь из одной точки")
         val only = pts[0]
         assertNotNull(only, "Единственная точка пути равна null")
-        if (only == null) return
         assertEquals(Point(0, 0), only, "Точка должна быть (0,0)")
     }
 
     @Test
     fun `GIVEN long corridor WHEN solve THEN returns shortest length`() {
-        val m = mazeFromAscii(listOf(
-            "#################",
-            "#   #   #   #   #",
-            "#   #   #   #   #",
-            "#               #",
-            "#   #   #   #   #",
-            "#   #   #   #   #",
-            "#################"
-        ))
+        val m = mazeFromAscii(
+            listOf(
+                "#################",
+                "#   #   #   #   #",
+                "#   #   #   #   #",
+                "#               #",
+                "#   #   #   #   #",
+                "#   #   #   #   #",
+                "#################",
+            ),
+        )
         val s = Point(1, 3)
         val e = Point(15, 3)
 
@@ -250,7 +257,6 @@ class AStarSolverBddTest {
         assertValidPath(m, path, s, e)
         val pts = path.points
         assertNotNull(pts, "Path.points равен null")
-        if (pts == null) return
         val steps = pts.size - 1
         assertEquals(gridDistance(s, e), steps, "Должен быть ровно кратчайший путь по коридору")
     }

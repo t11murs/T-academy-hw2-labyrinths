@@ -1,10 +1,10 @@
 package maze.solvers
 
+import java.util.PriorityQueue
 import maze.Solver
 import maze.dto.Maze
 import maze.dto.Path
 import maze.dto.Point
-import java.util.PriorityQueue
 
 /**
  * Решатель лабиринта алгоритмом Дейкстры.

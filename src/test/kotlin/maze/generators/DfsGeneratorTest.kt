@@ -1,8 +1,9 @@
 package maze.generators
 
 import kotlin.random.Random
+import kotlin.test.assertTrue
 import maze.dto.CellType
-import org.junit.jupiter.api.Assertions.*
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 

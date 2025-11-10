@@ -8,7 +8,7 @@ import maze.solvers.makeCells
 import maze.solvers.setCell
 
 class PrimGenerator(
-    private val rng: Random = Random.Default
+    private val rng: Random = Random.Default,
 ) : Generator {
 
     override fun generate(width: Int, height: Int): Maze {

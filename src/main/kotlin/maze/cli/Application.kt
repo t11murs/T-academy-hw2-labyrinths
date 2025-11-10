@@ -11,13 +11,13 @@ import picocli.CommandLine.Option
 import picocli.CommandLine.Parameters
 
 @Command(
-    name = "maze.cli.Application Example",
+    name = "maze-app",
     version = ["Example 1.0"],
     mixinStandardHelpOptions = true,
     subcommands = [
         GenerateCommand::class,
-        SolveCommand::class
-    ]
+        SolveCommand::class,
+    ],
 )
 class Application : Runnable {
 

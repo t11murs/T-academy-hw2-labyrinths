@@ -1,11 +1,10 @@
 package maze.io
 
+import java.io.File
 import maze.dto.Maze
 import maze.dto.Path
 import maze.dto.Point
 import maze.renderers.AsciiRenderer
-import java.io.File
-
 
 object SolutionWriter {
 

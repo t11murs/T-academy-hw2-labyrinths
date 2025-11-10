@@ -1,5 +1,6 @@
 package maze.cli
 
+import java.util.concurrent.Callable
 import maze.Generator
 import maze.dto.Maze
 import maze.generators.DfsGenerator
@@ -7,7 +8,6 @@ import maze.generators.PrimGenerator
 import maze.io.MazeWriter
 import picocli.CommandLine.Command
 import picocli.CommandLine.Option
-import java.util.concurrent.Callable
 
 @Command(
     name = "generate",
@@ -16,8 +16,8 @@ import java.util.concurrent.Callable
         "Generate a maze and print it to stdout or save to a file.",
         "Examples:",
         "  app generate --algorithm=dfs  --width=10 --height=10 --output=maze1.txt",
-        "  app generate --algorithm=prim --width=18 --height=10 --output=maze2.txt"
-    ]
+        "  app generate --algorithm=prim --width=18 --height=10 --output=maze2.txt",
+    ],
 )
 class GenerateCommand : Callable<Int> {
 
@@ -44,7 +44,7 @@ class GenerateCommand : Callable<Int> {
                 2
             } else {
                 val generator: Generator = when (alg) {
-                    "dfs"  -> DfsGenerator()
+                    "dfs" -> DfsGenerator()
                     "prim" -> PrimGenerator()
                     else -> {
                         System.err.println("Unknown generation algorithm: $algorithm")

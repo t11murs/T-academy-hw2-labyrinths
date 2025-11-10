@@ -1,11 +1,11 @@
 package maze.solvers
 
+import java.util.PriorityQueue
+import kotlin.math.abs
 import maze.Solver
 import maze.dto.Maze
 import maze.dto.Path
 import maze.dto.Point
-import java.util.PriorityQueue
-import kotlin.math.abs
 
 /**
  * Решатель лабиринта алгоритмом A* с манхэттенской эвристикой.

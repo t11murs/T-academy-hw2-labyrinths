@@ -1,8 +1,8 @@
 package maze.io
 
+import java.io.File
 import maze.dto.CellType
 import maze.dto.Maze
-import java.io.File
 import maze.solvers.makeCells
 import maze.solvers.setCell
 

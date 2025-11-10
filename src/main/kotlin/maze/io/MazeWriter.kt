@@ -1,11 +1,10 @@
 package maze.io
 
+import java.io.File
 import maze.dto.Maze
 import maze.renderers.AsciiRenderer
-import java.io.File
 
 object MazeWriter {
-
 
     fun write(path: String, maze: Maze) {
         val text = AsciiRenderer.renderMaze(maze)
