@@ -1,6 +1,5 @@
 package maze
 
-
 import maze.dto.CellType
 import maze.dto.Maze
 import maze.dto.Path

@@ -17,29 +17,32 @@ class PrimGenerator(
         }
 
         val cells = makeCells(width, height, CellType.WALL)
-        val visited = Array(height) { BooleanArray(width) { false } }
 
-        // Edge - ребро между двумя соседними клетками
-        // fx, fy - координаты уже посещённой клетки
-        // tx, ty - координаты соседней клетки
+        fun isCamera(x: Int, y: Int): Boolean {
+            if (x !in 0 until width || y !in 0 until height) return false
+            if (x == 0 || y == 0 || x == width - 1 || y == height - 1) return true
+            return (x % 2 == 0) && (y % 2 == 0)
+        }
+
+        fun inField(x: Int, y: Int): Boolean =
+            x in 0 until width && y in 0 until height
+
         data class Edge(val fx: Int, val fy: Int, val tx: Int, val ty: Int)
 
-        fun inBounds(x: Int, y: Int) = x in 0 until width && y in 0 until height
-
-        val sx = rng.nextInt(width)
-        val sy = rng.nextInt(height)
-
-        visited[sy][sx] = true
+        // Старт (0, 0)
+        val sx = 0
+        val sy = 0
         setCell(cells, sx, sy, CellType.PATH)
+
         val frontier = ArrayList<Edge>()
         val dirsBase = arrayOf(0 to -1, 1 to 0, 0 to 1, -1 to 0)
 
         fun pushFrontier(x: Int, y: Int) {
             val dirs = dirsBase.copyOf().also { it.shuffle(rng) }
             for ((dx, dy) in dirs) {
-                val nx = sx + dx
-                val ny = sy + dy
-                if (inBounds(nx, ny) && !visited[ny][nx]) {
+                val nx = x + 2 * dx
+                val ny = y + 2 * dy
+                if (isCamera(nx, ny)) {
                     frontier.add(Edge(x, y, nx, ny))
                 }
             }
@@ -47,17 +50,26 @@ class PrimGenerator(
 
         pushFrontier(sx, sy)
 
-        while(frontier.isNotEmpty()){
+        fun isWall(x: Int, y: Int): Boolean {
+            val row = cells.getOrNull(y) ?: return false
+            return row.getOrNull(x) == CellType.WALL
+        }
+
+        while (frontier.isNotEmpty()) {
             val i = rng.nextInt(frontier.size)
             val e = frontier.removeAt(i)
-            if(visited[e.ty][e.tx]) continue
 
-            visited[e.ty][e.tx] = true
+            if (!isWall(e.tx, e.ty)) continue
+
+            // пробиваем стену между from и to
+            val wx = (e.fx + e.tx) / 2
+            val wy = (e.fy + e.ty) / 2
+            if (inField(wx, wy)) setCell(cells, wx, wy, CellType.PATH)
+
             setCell(cells, e.tx, e.ty, CellType.PATH)
             pushFrontier(e.tx, e.ty)
         }
 
         return Maze(cells)
     }
-
 }

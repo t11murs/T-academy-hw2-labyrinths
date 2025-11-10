@@ -9,60 +9,55 @@ import maze.solvers.width
 
 object AsciiRenderer {
 
+    /** Рисует лабиринт С РАМКОЙ (как было раньше). */
     fun renderMaze(maze: Maze): String {
         val w = maze.width()
         val h = maze.height()
-        val sb = StringBuilder(h * (w + 1))
+        val outW = w + 2
+        val outH = h + 2
+        val rows = Array(outH) { CharArray(outW) { '#'} }
+
+        // внутреннее поле сдвигаем на +1
         for (y in 0 until h) {
             for (x in 0 until w) {
-                sb.append(if (maze.isPath(x, y)) ' ' else '#')
+                rows[y + 1][x + 1] = if (maze.isPath(x, y)) ' ' else '#'
             }
-            if (y != h - 1) sb.append('\n')
+        }
+
+        val sb = StringBuilder(outH * (outW + 1))
+        for (y in 0 until outH) {
+            sb.append(rows[y])
+            if (y != outH - 1) sb.append('\n')
         }
         return sb.toString()
     }
 
+    /** Рисует РЕШЕНИЕ БЕЗ РАМКИ (чтобы не было «доп. стен»). */
     fun renderSolution(maze: Maze, start: Point, end: Point, path: Path): String {
         val w = maze.width()
         val h = maze.height()
-
-        // Буфер символов: сначала базовый лабиринт
         val rows = Array(h) { CharArray(w) { '#'} }
+
+        // без рамки — сразу в [y][x]
         for (y in 0 until h) {
             for (x in 0 until w) {
                 rows[y][x] = if (maze.isPath(x, y)) ' ' else '#'
             }
         }
 
-        // Наносим маршрут (если есть точки)
-        val pts = path.points
-        if (pts != null) {
-            for (p in pts) {
-                if (p == null) continue
-                val px = p.x
-                val py = p.y
-                if (py !in rows.indices) continue
-                val row = rows[py]
-                if (px !in row.indices) continue
-
-                // Не затираем старт и финиш — их проставим отдельным шагом
-                val isStart = (px == start.x && py == start.y)
-                val isEnd = (px == end.x && py == end.y)
-                if (!isStart && !isEnd) {
-                    row[px] = '.'
-                }
+        // путь (не затираем старт/финиш)
+        path.points?.forEach { p ->
+            if (p != null && p.y in rows.indices && p.x in 0 until w) {
+                val isStart = (p.x == start.x && p.y == start.y)
+                val isEnd   = (p.x == end.x   && p.y == end.y)
+                if (!isStart && !isEnd) rows[p.y][p.x] = '.'
             }
         }
 
-        // Наносим старт и финиш поверх
-        if (start.y in rows.indices && start.x in rows[start.y].indices) {
-            rows[start.y][start.x] = 'O'
-        }
-        if (end.y in rows.indices && end.x in rows[end.y].indices) {
-            rows[end.y][end.x] = 'X'
-        }
+        // старт и финиш
+        if (start.y in rows.indices && start.x in 0 until w) rows[start.y][start.x] = 'O'
+        if (end.y   in rows.indices && end.x   in 0 until w) rows[end.y][end.x]     = 'X'
 
-        // Собираем строку
         val sb = StringBuilder(h * (w + 1))
         for (y in 0 until h) {
             sb.append(rows[y])

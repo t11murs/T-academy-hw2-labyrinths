@@ -17,39 +17,57 @@ class DfsGenerator(
         }
 
         val cells = makeCells(width, height, CellType.WALL)
-        val visited = Array(height) { BooleanArray(width) { false } }
 
-        data class Point(val x: Int, val y: Int)
+        fun isCamera(x: Int, y: Int): Boolean {
+            if (x !in 0 until width || y !in 0 until height) return false
+            if (x == 0 || y == 0 || x == width - 1 || y == height - 1) return true
+            return (x % 2 == 0) && (y % 2 == 0)
+        }
 
-        fun inBounds(x: Int, y: Int) = x in 0 until width && y in 0 until height
+        fun inField(x: Int, y: Int): Boolean =
+            x in 0 until width && y in 0 until height
 
-        val sx = rng.nextInt(width)
-        val sy = rng.nextInt(height)
-        visited[sy][sx] = true
+        data class Cam(val x: Int, val y: Int)
+
+        // Старт строго из (0, 0)
+        val sx = 0
+        val sy = 0
         setCell(cells, sx, sy, CellType.PATH)
 
-        val stack = ArrayDeque<Point>()
-        stack.add(Point(sx, sy))
+        val stack = ArrayDeque<Cam>()
+        stack.add(Cam(sx, sy))
+
         val dirsBase = arrayOf(0 to -1, 1 to 0, 0 to 1, -1 to 0)
 
-        while(stack.isNotEmpty()){
+        fun isWall(x: Int, y: Int): Boolean {
+            val row = cells.getOrNull(y) ?: return false
+            return row.getOrNull(x) == CellType.WALL
+        }
+
+        while (stack.isNotEmpty()) {
             val cur = stack.last()
-            val dirs = dirsBase.copyOf().also{it.shuffle(rng)}
+            val dirs = dirsBase.copyOf().also { it.shuffle(rng) }
 
             var moved = false
-            for((dx, dy) in dirs){
-                val nx = cur.x + dx
-                val ny = cur.y + dy
-                if(!inBounds(nx, ny))continue
-                if(visited[ny][nx])continue
+            for ((dx, dy) in dirs) {
+                val nx = cur.x + 2 * dx
+                val ny = cur.y + 2 * dy
+                if (!isCamera(nx, ny)) continue
+                if (!isWall(nx, ny)) continue
 
-                visited[ny][nx] = true
+                // пробиваем промежуточную стену
+                val wx = cur.x + dx
+                val wy = cur.y + dy
+                if (inField(wx, wy)) setCell(cells, wx, wy, CellType.PATH)
+
+                // открываем целевую камеру
                 setCell(cells, nx, ny, CellType.PATH)
-                stack.add(Point(nx, ny))
+                stack.add(Cam(nx, ny))
                 moved = true
                 break
             }
-            if(!moved)stack.removeLast()
+
+            if (!moved) stack.removeLast()
         }
 
         return Maze(cells)
