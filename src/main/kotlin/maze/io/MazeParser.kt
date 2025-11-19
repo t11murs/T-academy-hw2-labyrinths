@@ -13,22 +13,27 @@ object MazeParser {
             val file = File(path)
             if (!file.exists() || !file.isFile) return null
             val text = file.readText()
-            parse(text)
+            parseText(text)
         } catch (e: Exception) {
             null
         }
     }
 
-    fun parse(text: String): Maze {
-        val rawLines = text.split("\r\n", "\n", "\r").filter { it.isNotEmpty() || text.isNotEmpty() }
-        val lines = rawLines.toList()
+    // приватный парсер текста
+    private fun parseText(text: String): Maze {
+        val lines = text
+            .split("\r\n", "\n", "\r")
+            .filter { it.isNotEmpty() }   // text.isNotEmpty() больше не проверяем
+
         if (lines.isEmpty()) {
             throw IllegalArgumentException("Пустое содержимое лабиринта")
         }
-        return parse(lines)
+
+        return parseLines(lines)
     }
 
-    fun parse(lines: List<String>): Maze {
+    // приватный парсер списка строк (переименован, чтобы не путался с parse(text))
+    private fun parseLines(lines: List<String>): Maze {
         if (lines.isEmpty()) {
             throw IllegalArgumentException("Пустое содержимое лабиринта")
         }
@@ -43,8 +48,7 @@ object MazeParser {
             for (x in 0 until width) {
                 val ch = row.getOrNull(x) ?: '#'
                 val type = when (ch) {
-                    ' ' -> CellType.PATH
-                    '.', 'O', 'X' -> CellType.PATH
+                    ' ', '.', 'O', 'X' -> CellType.PATH
                     else -> CellType.WALL
                 }
                 setCell(cells, x, y, type)
