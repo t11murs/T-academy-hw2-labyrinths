@@ -42,43 +42,49 @@ class SolveCommand : Callable<Int> {
     @Option(names = ["--output"], description = ["Output file (if omitted, prints to stdout)"])
     private var outputPath: String? = null
 
+    companion object {
+        private const val ERROR_EXIT_CODE = 2
+    }
+
     override fun call(): Int {
-        return try {
-            val alg = algorithm?.lowercase()
-            val pathToFile = filePath
-            val start = parsePoint(startOpt)
-            val end = parsePoint(endOpt)
+        val alg = algorithm?.lowercase()
+        val pathToFile = filePath
+        val start = parsePoint(startOpt)
+        val end = parsePoint(endOpt)
 
-            if (pathToFile.isNullOrEmpty()) {
-                System.err.println("Maze file path is required (--file).")
-                return 2
-            }
-            if (start == null || end == null) {
-                System.err.println("Invalid coordinate format. Expected x,y (e.g., 3,5).")
-                return 2
-            }
+        // Валидация аргументов CLI до try/catch
+        if (pathToFile.isNullOrEmpty()) {
+            System.err.println("Maze file path is required (--file).")
+            return ERROR_EXIT_CODE
+        }
+        if (start == null || end == null) {
+            System.err.println("Invalid coordinate format. Expected x,y (e.g., 3,5).")
+            return ERROR_EXIT_CODE
+        }
 
-            val maze: Maze = MazeParser.read(pathToFile)
-                ?: run {
-                    System.err.println("Unable to read maze from file: $pathToFile")
-                    return 2
-                }
+        try {
+            // Вместо `?: run { ... return 2 }` — обычный if, как советовали
+            val maze: Maze? = MazeParser.read(pathToFile)
+            if (maze == null) {
+                System.err.println("Unable to read maze from file: $pathToFile")
+                return ERROR_EXIT_CODE
+            }
 
             if (!inBounds(maze, start) || !maze.isPath(start.x, start.y)) {
                 System.err.println("Start point is invalid: out of bounds or not a passable cell.")
-                return 2
+                return ERROR_EXIT_CODE
             }
             if (!inBounds(maze, end) || !maze.isPath(end.x, end.y)) {
                 System.err.println("End point is invalid: out of bounds or not a passable cell.")
-                return 2
+                return ERROR_EXIT_CODE
             }
 
             val solver: Solver = when (alg) {
-                "astar", "a*", "a-star" -> AStarSolver()
+                "astar" -> AStarSolver()
                 "dijkstra" -> DijkstraSolver()
                 else -> {
                     System.err.println("Unknown solving algorithm: $algorithm")
-                    return 2
+                    return ERROR_EXIT_CODE
                 }
             }
 
@@ -91,10 +97,11 @@ class SolveCommand : Callable<Int> {
             } else {
                 SolutionWriter.write(out, maze, start, end, result)
             }
-            0
+
+            return 0
         } catch (e: Exception) {
             System.err.println("Solving error: ${e.message}")
-            2
+            return ERROR_EXIT_CODE
         }
     }
 

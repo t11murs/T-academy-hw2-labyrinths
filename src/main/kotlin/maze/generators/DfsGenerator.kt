@@ -18,7 +18,7 @@ class DfsGenerator(
 
         val cells = makeCells(width, height, CellType.WALL)
 
-        fun isCamera(x: Int, y: Int): Boolean {
+        fun isCam(x: Int, y: Int): Boolean {
             if (x !in 0 until width || y !in 0 until height) return false
             if (x == 0 || y == 0 || x == width - 1 || y == height - 1) return true
             return (x % 2 == 0) && (y % 2 == 0)
@@ -52,7 +52,7 @@ class DfsGenerator(
             for ((dx, dy) in dirs) {
                 val nx = cur.x + 2 * dx
                 val ny = cur.y + 2 * dy
-                if (!isCamera(nx, ny)) continue
+                if (!isCam(nx, ny)) continue
                 if (!isWall(nx, ny)) continue
 
                 // пробиваем промежуточную стену
