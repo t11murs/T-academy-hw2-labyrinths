@@ -1,9 +1,7 @@
-ARG RUNTIME_IMAGE=gradle:8.14.0-jdk24
-
-FROM ${RUNTIME_IMAGE}
+FROM eclipse-temurin:17-jre
 
 WORKDIR /app
-USER nobody
-COPY build/libs/hw-2-labyrinths-1.0.jar .
 
-ENTRYPOINT ["java", "-jar", "hw-2-labyrinths-1.0.jar"]
+COPY build/libs/app.jar /app/app.jar
+
+ENTRYPOINT ["java","-jar","/app/app.jar"]

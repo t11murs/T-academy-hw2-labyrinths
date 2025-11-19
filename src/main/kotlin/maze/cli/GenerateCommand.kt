@@ -34,38 +34,40 @@ class GenerateCommand : Callable<Int> {
     private var outputPath: String? = null
 
     override fun call(): Int {
-        return try {
-            val w = width
-            val h = height
-            val alg = algorithm?.lowercase()
+        val w = width
+        val h = height
+        val alg = algorithm?.lowercase()
 
-            if (w == null || h == null || w <= 0 || h <= 0) {
-                System.err.println("Width and height must be positive integers.")
-                2
-            } else {
-                val generator: Generator = when (alg) {
-                    "dfs" -> DfsGenerator()
-                    "prim" -> PrimGenerator()
-                    else -> {
-                        System.err.println("Unknown generation algorithm: $algorithm")
-                        return 2
-                    }
+        // guard-проверка размеров с ранним выходом
+        if (w == null || h == null || w <= 0 || h <= 0) {
+            System.err.println("Width and height must be positive integers.")
+            return 2
+        }
+
+        try {
+            val generator: Generator = when (alg) {
+                "dfs" -> DfsGenerator()
+                "prim" -> PrimGenerator()
+                else -> {
+                    System.err.println("Unknown generation algorithm: $algorithm")
+                    return 2
                 }
-
-                val maze: Maze = generator.generate(w, h)
-
-                val out = outputPath
-                if (out.isNullOrEmpty()) {
-                    val text = MazeWriter.toString(maze)
-                    println(text)
-                } else {
-                    MazeWriter.write(out, maze)
-                }
-                0
             }
+
+            val maze: Maze = generator.generate(w, h)
+
+            val out = outputPath
+            if (out.isNullOrEmpty()) {
+                val text = MazeWriter.toString(maze)
+                println(text)
+            } else {
+                MazeWriter.write(out, maze)
+            }
+
+            return 0
         } catch (e: Exception) {
             System.err.println("Generation error: ${e.message}")
-            2
+            return 2
         }
     }
 }
