@@ -35,30 +35,24 @@ application {
 tasks.test {
     useJUnitPlatform()
 }
+
 tasks.jar {
-    archiveBaseName.set("app")
-    archiveVersion.set("")
-    archiveClassifier.set("")
+    archiveBaseName.set("hw-2-labyrinths")
+    archiveVersion.set("1.0")
 
     manifest {
         attributes["Main-Class"] = "maze.cli.ApplicationKt"
     }
-
-    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-
-    dependsOn(configurations.runtimeClasspath)
-    from({
-        configurations.runtimeClasspath.get()
-            .filter { it.name.endsWith(".jar") }
-            .map { zipTree(it) }
-    })
 }
+
 tasks.build {
     dependsOn(tasks.jar)
 }
+
 kotlin {
     jvmToolchain(17)
 }
+
 spotless {
     kotlin {
         ktlint("0.50.0")
